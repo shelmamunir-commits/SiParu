@@ -1,9 +1,9 @@
---extra-index-url https://download.pytorch.org/whl/cpu
-streamlit==1.41.1
-torch==2.5.1+cpu
-torchvision==0.20.1+cpu
-segmentation-models-pytorch==0.3.4
-opencv-python-headless==4.10.0.84
-scikit-image==0.24.0
-scikit-learn==1.5.2
-numpy==1.26.4
+﻿--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit
+torch
+torchvision
+segmentation-models-pytorch
+opencv-python-headless
+scikit-image
+scikit-learn
+numpy
