@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiParu — Sistem Skrining Kavitas Paru Berbasis AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #edf5f8;
+      --bg-surface: #ffffff;
+      --bg-soft: #f4fafc;
+      --teal-primary: #569daa;
+      --teal-dark: #3b7d8a;
+      --teal-light: #d9edf2;
+      --teal-glow: rgba(86, 157, 170, 0.22);
+      --text-main: #13222b;
+      --text-muted: #5a707c;
+      --border-soft: #dcebf0;
+      --danger-bg: #fff1f1;
+      --danger-border: #fecaca;
+      --danger-text: #c81e1e;
+      --safe-bg: #ecfdf5;
+      --safe-border: #a7f3d0;
+      --safe-text: #047857;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --shadow-card: 0 12px 32px rgba(24, 58, 72, 0.06);
+      --shadow-float: 0 18px 40px rgba(42, 92, 107, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #e5f1f6 0%, #f4f9fb 45%, #eaf4f8 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .navbar {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      box-shadow: 0 6px 16px var(--teal-glow);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--teal-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: inherit;
+      transition: color 0.2s;
+    }
+
+    .nav-links a.active,
+    .nav-links a:hover {
+      color: var(--teal-dark);
+    }
+
+    .nav-pill {
+      background: var(--teal-primary);
+      color: #ffffff;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 6px 16px var(--teal-glow);
+      transition: all 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--teal-dark);
+      transform: translateY(-1px);
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 8px 24px 60px;
+    }
+
+    .hero-card {
+      background: linear-gradient(125deg, #d7ebf2 0%, #e9f4f8 52%, #cbe3ec 100%);
+      border-radius: 28px;
+      padding: 44px 44px 36px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 34px;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      right: -60px;
+      top: -60px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(86, 157, 170, 0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .hero-title {
+      font-size: 2.45rem;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 540px;
+      font-weight: 500;
+    }
+
+    .hero-visual {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(45, 92, 108, 0.07);
+    }
+
+    .hero-visual svg {
+      width: 68px;
+      height: 68px;
+      color: var(--teal-primary);
+      margin-bottom: 10px;
+    }
+
+    .hero-visual-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .hero-visual-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .glass-control-bar {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 22px;
+      padding: 18px 22px;
+      box-shadow: 0 12px 30px rgba(34, 78, 92, 0.08);
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr auto;
+      gap: 16px;
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding-left: 4px;
+    }
+
+    .file-input-box,
+    .select-input {
+      width: 100%;
+      height: 48px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 0 14px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .file-input-box:hover,
+    .select-input:hover,
+    .select-input:focus {
+      border-color: var(--teal-primary);
+      outline: none;
+      box-shadow: 0 0 0 3px var(--teal-glow);
+    }
+
+    .file-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+      color: var(--text-muted);
+    }
+
+    .file-name-text.has-file {
+      color: var(--text-main);
+    }
+
+    .file-chip {
+      background: var(--bg-soft);
+      color: var(--teal-dark);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid var(--border-soft);
+    }
+
+    .btn-analyze {
+      height: 48px;
+      padding: 0 28px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--teal-primary), var(--teal-dark));
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 8px 20px var(--teal-glow);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-analyze:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(59, 125, 138, 0.32);
+    }
+
+    .section-header {
+      text-align: center;
+      margin: 14px 0 22px;
+    }
+
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .section-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .pipeline-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+
+    .dept-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-xl);
+      padding: 26px 22px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dept-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-float);
+    }
+
+    .dept-card.active-model {
+      border: 2px solid var(--teal-primary);
+      background: linear-gradient(180deg, #ffffff 0%, #f1f9fb 100%);
+    }
+
+    .dept-icon-box {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #dff0f5, #c4e3ec);
+      color: var(--teal-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dept-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .dept-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .result-section {
+      background: var(--bg-surface);
+      border-radius: 28px;
+      padding: 30px;
+      box-shadow: var(--shadow-float);
+      border: 1px solid var(--border-soft);
+      animation: fadeUp 0.4s ease;
+      margin-bottom: 32px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .diagnosis-banner {
+      border-radius: var(--radius-lg);
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      border: 1.5px solid;
+    }
+
+    .diagnosis-banner.cavity {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .diagnosis-banner.normal {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe-text);
+    }
+
+    .diag-sub {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    .diag-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .diag-score-box {
+      text-align: right;
+    }
+
+    .diag-score {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+    }
+
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .img-panel {
+      background: #0b1319;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #1e313d;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .img-panel img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      display: block;
+      background: #070d12;
+    }
+
+    .img-caption {
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e6f2f5;
+      background: #101e27;
+      border-top: 1px solid #1e313d;
+    }
+
+    .clinical-note {
+      background: var(--bg-soft);
+      border-left: 4px solid var(--teal-primary);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .clinical-note strong {
+      color: var(--text-main);
+    }
+
+    .error-alert {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+    }
+
+    /* LOADING OVERLAY DENGAN ANIMASI PEMINDAIAN PARU & QUOTES */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(232, 244, 248, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .loading-modal {
+      background: #ffffff;
+      border-radius: 28px;
+      max-width: 520px;
+      width: 100%;
+      padding: 36px 32px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(27, 73, 88, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+    }
+
+    .lung-scanner-wrap {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 20px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #dff0f5, #c8e5ee);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 10px 25px var(--teal-glow);
+    }
+
+    .lung-scanner-wrap svg {
+      width: 52px;
+      height: 52px;
+      color: var(--teal-dark);
+      animation: breathe 2.2s ease-in-out infinite;
+    }
+
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #0ea5e9, #38bdf8, transparent);
+      box-shadow: 0 0 12px #0ea5e9;
+      animation: scanMove 2s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.95); opacity: 0.85; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes scanMove {
+      0% { top: 10%; }
+      50% { top: 88%; }
+      100% { top: 10%; }
+    }
+
+    .loading-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .loading-step {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--teal-dark);
+      margin-bottom: 16px;
+      min-height: 22px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e4f1f5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 15%;
+      background: linear-gradient(90deg, var(--teal-primary), #38bdf8);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .quote-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 18px 20px;
+      text-align: left;
+      position: relative;
+    }
+
+    .quote-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--teal-dark);
+      background: #dcf0f5;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .quote-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      font-style: italic;
+      line-height: 1.5;
+      transition: opacity 0.3s ease;
+    }
+
+    .quote-author {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid,
+      .glass-control-bar,
+      .pipeline-cards,
+      .metrics-grid,
+      .images-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+      .hero-card {
+        padding: 28px 22px;
+      }
+      .hero-title {
+        font-size: 1.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Overlay Interaktif -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-modal">
+      <div class="lung-scanner-wrap">
+        <div class="scan-beam"></div>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v9" />
+          <path d="M12 12c-2-2-5-2-7 1-2 3-2 7 1 8 2 .6 4-.4 5-2V12z" />
+          <path d="M12 12c2-2 5-2 7 1 2 3 2 7-1 8-2 .6-4-.4-5-2V12z" />
+        </svg>
+      </div>
+      <div class="loading-title">Menganalisis Citra Radiografi Paru...</div>
+      <div class="loading-step" id="loadingStep">Tahap 1/4: Peningkatan kontras jaringan paru (CLAHE 512×512)...</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="quote-box">
+        <span class="quote-tag">Tahukah Kamu? • Edukasi Kesehatan Paru</span>
+        <div class="quote-text" id="quoteText">
+          "Satu tarikan napas sehat membawa oksigen ke triliunan sel tubuh. Deteksi dini kelainan paru menyelamatkan kualitas hidup di masa depan."
+        </div>
+        <div class="quote-author" id="quoteAuthor">— SiParu Clinical Screening</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <a href="/" class="brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v9" />
+          <path d="M12 12c-2-2-5-2-7 1-2 3-2 7 1 8 2 .6 4-.4 5-2V12z" />
+          <path d="M12 12c2-2 5-2 7 1 2 3 2 7-1 8-2 .6-4-.4-5-2V12z" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">SiParu AI</div>
+        <div class="brand-sub">Pulmonary Diagnostics</div>
+      </div>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#screening" class="active">Skrining CXR</a>
+      <a href="#arsitektur">Arsitektur Model</a>
+      <a href="#hasil">Hasil Analisis</a>
+    </nav>
+
+    <a href="#screening" class="nav-pill">Mulai Skrining</a>
+  </header>
+
+  <main class="container">
+    <!-- Hero Card + Glassmorphism Control Bar -->
+    <section class="hero-card" id="screening">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-badge">
+            <span>●</span> Sistem Pendukung Keputusan Klinis • Chest X-Ray
+          </div>
+          <h1 class="hero-title">Kesehatan Paru Anda,<br>Prioritas Utama Kami</h1>
+          <p class="hero-desc">
+            Skrining otomatis berbasis <strong>U-Net ResNet34</strong> dan klasifikasi radiomik untuk mendeteksi serta memvisualisasikan lokasi kandidat kavitas paru secara cepat dan presisi.
+          </p>
+        </div>
+
+        <div class="hero-visual">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v10" />
+            <path d="M12 12c-2.2-2-5.2-2-7.2 1-2 3-2 7 1.2 8 2 .6 4-.4 5-2V12z" />
+            <path d="M12 12c2.2-2 5.2-2 7.2 1 2 3 2 7-1.2 8-2 .6-4-.4-5-2V12z" />
+          </svg>
+          <div class="hero-visual-title">Hybrid Deep Learning & Radiomics</div>
+          <div class="hero-visual-sub">Segmentasi U-Net + Ekstraksi Tekstur GLCM</div>
+        </div>
+      </div>
+
+      <!-- Form Upload & Pilihan Model -->
+      <form action="/" method="POST" enctype="multipart/form-data" id="analyzeForm" class="glass-control-bar">
+        <div class="control-group">
+          <label class="control-label" for="cxrFile">Citra Chest X-Ray (PNG / JPG)</label>
+          <label class="file-input-box" for="cxrFile">
+            <span class="file-name-text" id="fileNameDisplay">Pilih file rontgen dada...</span>
+            <span class="file-chip">Browse</span>
+          </label>
+          <input type="file" name="xray_file" id="cxrFile" accept=".png,.jpg,.jpeg" required hidden />
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="modelSelect">Algoritma Klasifikasi</label>
+          <select name="model_choice" id="modelSelect" class="select-input">
+            <option value="rf_scratch" {% if selected_model == 'rf_scratch' %}selected{% endif %}>Random Forest Scratch (40 Trees • 20 Fitur)</option>
+            <option value="svm_scratch" {% if selected_model == 'svm_scratch' %}selected{% endif %}>SVM RBF From Scratch (Dual Opt • 37 Fitur)</option>
+            <option value="svm_lib" {% if selected_model == 'svm_lib' %}selected{% endif %}>SVM RBF Library (Scikit-Learn • 35 Fitur)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-analyze">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          Analisis Sekarang
+        </button>
+      </form>
+    </section>
+
+    {% if error_msg %}
+    <div class="error-alert">⚠️ {{ error_msg }}</div>
+    {% endif %}
+
+    <!-- Hasil Analisis (Langsung tampil di bawah form saat hasil keluar) -->
+    {% if result %}
+    <section class="result-section" id="hasil">
+      <div class="diagnosis-banner {{ 'cavity' if result.label == 'CAVITY' else 'normal' }}">
+        <div>
+          <div class="diag-sub">Hasil Klasifikasi Akhir • {{ result.filename }}</div>
+          <div class="diag-title">
+            {{ 'TERDETEKSI KAVITAS PARU' if result.label == 'CAVITY' else 'TIDAK TERDETEKSI KAVITAS (NON-CAVITY)' }}
+          </div>
+        </div>
+        <div class="diag-score-box">
+          <div class="diag-sub">Confidence Score</div>
+          <div class="diag-score">{{ result.confidence }}%</div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Model Aktif</div>
+          <div class="metric-value">{{ result.model_name }}</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Rasio Area Lesi</div>
+          <div class="metric-value">{{ result.area_pct }}%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Puncak Prob. U-Net</div>
+          <div class="metric-value">{{ result.max_unet_prob }}%</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Waktu Inferensi</div>
+          <div class="metric-value">{{ result.elapsed_ms }} ms</div>
+        </div>
+      </div>
+
+      <div class="images-grid">
+        <div class="img-panel">
+          <img src="{{ result.orig_url }}" alt="Input CXR" />
+          <div class="img-caption">Input CXR Asli ({{ result.filename }})</div>
+        </div>
+        <div class="img-panel">
+          <img src="{{ result.overlay_url }}" alt="Lokalisasi Kavitas" />
+          <div class="img-caption">Lokalisasi Kandidat Kavitas (U-Net ResNet34)</div>
+        </div>
+      </div>
+
+      <div class="clinical-note">
+        <strong>Catatan Klinis:</strong> SiParu merupakan sistem pendukung keputusan (<em>Clinical Decision Support System</em>) untuk skrining awal dan wajib diverifikasi oleh dokter spesialis radiologi atau dokter paru.
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- 3 Model Cards ala "Our Departments" -->
+    <section id="arsitektur">
+      <div class="section-header">
+        <h2>Pipeline Klasifikasi SiParu</h2>
+        <p>Klik salah satu kartu model di bawah untuk langsung memilihnya pada bilah skrining di atas</p>
+      </div>
+
+      <div class="pipeline-cards">
+        <div class="dept-card {% if selected_model == 'rf_scratch' %}active-model{% endif %}" onclick="selectModelCard('rf_scratch', this)">
+          <div class="dept-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3v18M5 8l7-5 7 5M5 16l7-5 7 5" />
+            </svg>
+          </div>
+          <h3>Random Forest Scratch</h3>
+          <p>40 Decision Trees dengan 20 fitur morfologi tepi kavitas & tekstur GLCM</p>
+        </div>
+
+        <div class="dept-card {% if selected_model == 'svm_scratch' %}active-model{% endif %}" onclick="selectModelCard('svm_scratch', this)">
+          <div class="dept-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M8 15c2-6 6-6 8 0" />
+            </svg>
+          </div>
+          <h3>SVM RBF From Scratch</h3>
+          <p>Optimasi Dual Kernel RBF dengan 37 fitur radiomik v4 & seleksi fitur</p>
+        </div>
+
+        <div class="dept-card {% if selected_model == 'svm_lib' %}active-model{% endif %}" onclick="selectModelCard('svm_lib', this)">
+          <div class="dept-icon-box">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12h4l3-9 4 18 3-9h4" />
+            </svg>
+          </div>
+          <h3>SVM RBF Library</h3>
+          <p>Implementasi Scikit-Learn terkalibrasi probabilitas pada 35 fitur ROI</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const fileInput = document.getElementById('cxrFile');
+    const fileDisplay = document.getElementById('fileNameDisplay');
+    fileInput.addEventListener('change', function () {
+      if (this.files && this.files.length > 0) {
+        fileDisplay.textContent = this.files[0].name;
+        fileDisplay.classList.add('has-file');
+      }
+    });
+
+    function selectModelCard(val, el) {
+      document.getElementById('modelSelect').value = val;
+      document.querySelectorAll('.dept-card').forEach(c => c.classList.remove('active-model'));
+      el.classList.add('active-model');
+    }
+
+    const lungQuotes = [
+      {
+        text: "“Setiap hari, paru-paru manusia memproses lebih dari 11.000 liter udara untuk menjaga setiap sel tubuh tetap hidup dan bertenaga.”",
+        author: "— Fakta Fisiologi Respirasi"
+      },
+      {
+        text: "“Kavitas paru sering muncul pada lobus atas akibat nekrosis jaringan. Deteksi dini melalui radiografi dada mempercepat penanganan klinis yang tepat.”",
+        author: "— Panduan Radiologi Toraks"
+      },
+      {
+        text: "“Merawat paru-paru hari ini adalah investasi untuk setiap tawa, langkah, dan napas lega di hari tua.”",
+        author: "— Edukasi Kesehatan Paru SiParu"
+      },
+      {
+        text: "“Jika dibentangkan, luas permukaan seluruh alveolus di dalam sepasang paru-paru manusia setara dengan setengah lapangan tenis.”",
+        author: "— Anatomi Sistem Pernapasan"
+      },
+      {
+        text: "“Teknologi AI membantu memetakan area mencurigakan pada citra X-Ray secara objektif sebagai pendamping keputusan dokter.”",
+        author: "— SiParu Clinical Decision Support"
+      }
+    ];
+
+    const pipelineSteps = [
+      { pct: "25%", label: "Tahap 1/4: Peningkatan kontras jaringan paru (CLAHE 512×512)..." },
+      { pct: "55%", label: "Tahap 2/4: Segmentasi area kandidat kavitas (U-Net ResNet34)..." },
+      { pct: "80%", label: "Tahap 3/4: Ekstraksi fitur morfologi rim & tekstur GLCM..." },
+      { pct: "95%", label: "Tahap 4/4: Klasifikasi akhir & pembuatan peta visualisasi..." }
+    ];
+
+    const analyzeForm = document.getElementById('analyzeForm');
+    analyzeForm.addEventListener('submit', function () {
+      const overlay = document.getElementById('loadingOverlay');
+      const stepEl = document.getElementById('loadingStep');
+      const progressEl = document.getElementById('progressFill');
+      const quoteTextEl = document.getElementById('quoteText');
+      const quoteAuthorEl = document.getElementById('quoteAuthor');
+
+      overlay.classList.add('active');
+
+      let qIdx = Math.floor(Math.random() * lungQuotes.length);
+      quoteTextEl.textContent = lungQuotes[qIdx].text;
+      quoteAuthorEl.textContent = lungQuotes[qIdx].author;
+
+      let sIdx = 0;
+      progressEl.style.width = pipelineSteps[0].pct;
+      stepEl.textContent = pipelineSteps[0].label;
+
+      setInterval(() => {
+        if (sIdx < pipelineSteps.length - 1) {
+          sIdx++;
+          progressEl.style.width = pipelineSteps[sIdx].pct;
+          stepEl.textContent = pipelineSteps[sIdx].label;
+        }
+      }, 850);
+
+      setInterval(() => {
+        qIdx = (qIdx + 1) % lungQuotes.length;
+        quoteTextEl.style.opacity = 0;
+        setTimeout(() => {
+          quoteTextEl.textContent = lungQuotes[qIdx].text;
+          quoteAuthorEl.textContent = lungQuotes[qIdx].author;
+          quoteTextEl.style.opacity = 1;
+        }, 250);
+      }, 2600);
+    });
+  </script>
+</body>
+</html>
