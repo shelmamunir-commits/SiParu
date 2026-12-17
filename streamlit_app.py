@@ -192,6 +192,7 @@ st.markdown("""
     grid-template-columns: 1.35fr 0.85fr;
     gap: 28px;
     align-items: center;
+    margin-bottom: 30px;
   }
 
   .hero-badge {
@@ -366,6 +367,24 @@ st.markdown("""
     text-align: center;
     border: 1px solid rgba(255, 255, 255, 0.9);
     box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+  }
+
+  .dept-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-float);
+  }
+
+  .dept-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .dept-card-link:hover {
+    text-decoration: none;
+    color: inherit;
   }
 
   .dept-card.active-model {
@@ -406,6 +425,7 @@ st.markdown("""
     box-shadow: var(--shadow-float);
     border: 1px solid var(--border-soft);
     margin-bottom: 32px;
+    animation: fadeUp 0.4s ease;
   }
 
   .diagnosis-banner {
@@ -531,16 +551,331 @@ st.markdown("""
     margin-bottom: 22px;
   }
 
+  /* Kartu hero gabungan (hero + form) agar sama dengan versi Flask */
+  .st-key-hero_card {
+    background: linear-gradient(125deg, #d7ebf2 0%, #e9f4f8 52%, #cbe3ec 100%);
+    border-radius: 28px;
+    padding: 44px 44px 36px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: var(--shadow-card);
+    margin-bottom: 34px;
+  }
+
+  .st-key-hero_card::after {
+    content: '';
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(86, 157, 170, 0.22) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .st-key-hero_card > div {
+    position: relative;
+    z-index: 1;
+  }
+
+  .st-key-hero_card .hero-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    margin-bottom: 0;
+    overflow: visible;
+  }
+
+  .st-key-hero_card .hero-card::after {
+    display: none;
+  }
+
+  .st-key-hero_card div[data-testid="stForm"] {
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    padding: 18px 22px !important;
+    margin-bottom: 0 !important;
+    box-shadow: 0 12px 30px rgba(34, 78, 92, 0.08) !important;
+  }
+
+  /* Loading overlay dengan animasi pemindaian paru & quotes */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(232, 244, 248, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .loading-overlay.active {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .loading-modal {
+    background: #ffffff;
+    border-radius: 28px;
+    max-width: 520px;
+    width: 100%;
+    padding: 36px 32px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(27, 73, 88, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+  }
+
+  .lung-scanner-wrap {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 20px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, #dff0f5, #c8e5ee);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: 0 10px 25px var(--teal-glow);
+  }
+
+  .lung-scanner-wrap svg {
+    width: 52px;
+    height: 52px;
+    color: var(--teal-dark);
+    animation: breathe 2.2s ease-in-out infinite;
+  }
+
+  .scan-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #0ea5e9, #38bdf8, transparent);
+    box-shadow: 0 0 12px #0ea5e9;
+    animation: scanMove 2s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: scale(0.95); opacity: 0.85; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+
+  @keyframes scanMove {
+    0% { top: 10%; }
+    50% { top: 88%; }
+    100% { top: 10%; }
+  }
+
+  .loading-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 6px;
+  }
+
+  .loading-step {
+    position: relative;
+    height: 22px;
+    margin-bottom: 16px;
+  }
+
+  .step-item {
+    position: absolute;
+    inset: 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--teal-dark);
+    opacity: 0;
+    animation: stepFade 0.85s ease forwards;
+  }
+
+  .step-item:nth-child(1) { animation-delay: 0s; }
+  .step-item:nth-child(2) { animation-delay: 0.85s; }
+  .step-item:nth-child(3) { animation-delay: 1.7s; }
+  .step-item:nth-child(4) {
+    animation: stepHold 0.2s ease 2.55s forwards;
+  }
+
+  @keyframes stepFade {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    82% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes stepHold {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e4f1f5;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 15%;
+    background: linear-gradient(90deg, var(--teal-primary), #38bdf8);
+    border-radius: 999px;
+    animation: progressAdvance 4.5s ease-in-out forwards;
+  }
+
+  @keyframes progressAdvance {
+    0% { width: 15%; }
+    30% { width: 55%; }
+    60% { width: 80%; }
+    100% { width: 95%; }
+  }
+
+  .quote-box {
+    background: var(--bg-soft);
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 18px 20px;
+    text-align: left;
+    position: relative;
+    min-height: 165px;
+    box-sizing: border-box;
+  }
+
+  .quote-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--teal-dark);
+    background: #dcf0f5;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .quote-stage {
+    position: relative;
+    min-height: 104px;
+  }
+
+  .quote-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation: quoteCycle 13s linear infinite;
+  }
+
+  .quote-slide:nth-child(1) { animation-delay: 0s; }
+  .quote-slide:nth-child(2) { animation-delay: 2.6s; }
+  .quote-slide:nth-child(3) { animation-delay: 5.2s; }
+  .quote-slide:nth-child(4) { animation-delay: 7.8s; }
+  .quote-slide:nth-child(5) { animation-delay: 10.4s; }
+
+  @keyframes quoteCycle {
+    0% { opacity: 1; }
+    16% { opacity: 1; }
+    20% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  .quote-text {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-main);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .quote-author {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
   @media (max-width: 900px) {
     .hero-grid, .pipeline-cards, .metrics-grid, .images-grid {
       grid-template-columns: 1fr;
     }
     .nav-links { display: none; }
     .hero-card { padding: 28px 22px; }
+    .st-key-hero_card { padding: 28px 22px; }
     .hero-title { font-size: 1.9rem; }
   }
 </style>
 """, unsafe_allow_html=True)
+
+LOADING_OVERLAY_HTML = """
+<div class="loading-overlay active" id="loadingOverlay">
+  <div class="loading-modal">
+    <div class="lung-scanner-wrap">
+      <div class="scan-beam"></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v9" />
+        <path d="M12 12c-2-2-5-2-7 1-2 3-2 7 1 8 2 .6 4-.4 5-2V12z" />
+        <path d="M12 12c2-2 5-2 7 1 2 3 2 7-1 8-2 .6-4-.4-5-2V12z" />
+      </svg>
+    </div>
+    <div class="loading-title">Menganalisis Citra Radiografi Paru...</div>
+    <div class="loading-step">
+      <div class="step-item">Tahap 1/4: Peningkatan kontras jaringan paru (CLAHE 512×512)...</div>
+      <div class="step-item">Tahap 2/4: Segmentasi area kandidat kavitas (U-Net ResNet34)...</div>
+      <div class="step-item">Tahap 3/4: Ekstraksi fitur morfologi rim &amp; tekstur GLCM...</div>
+      <div class="step-item">Tahap 4/4: Klasifikasi akhir &amp; pembuatan peta visualisasi...</div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill"></div>
+    </div>
+    <div class="quote-box">
+      <span class="quote-tag">Tahukah Kamu? • Edukasi Kesehatan Paru</span>
+      <div class="quote-stage">
+        <div class="quote-slide">
+          <div class="quote-text">“Setiap hari, paru-paru manusia memproses lebih dari 11.000 liter udara untuk menjaga setiap sel tubuh tetap hidup dan bertenaga.”</div>
+          <div class="quote-author">— Fakta Fisiologi Respirasi</div>
+        </div>
+        <div class="quote-slide">
+          <div class="quote-text">“Kavitas paru sering muncul pada lobus atas akibat nekrosis jaringan. Deteksi dini melalui radiografi dada mempercepat penanganan klinis yang tepat.”</div>
+          <div class="quote-author">— Panduan Radiologi Toraks</div>
+        </div>
+        <div class="quote-slide">
+          <div class="quote-text">“Merawat paru-paru hari ini adalah investasi untuk setiap tawa, langkah, dan napas lega di hari tua.”</div>
+          <div class="quote-author">— Edukasi Kesehatan Paru SiParu</div>
+        </div>
+        <div class="quote-slide">
+          <div class="quote-text">“Jika dibentangkan, luas permukaan seluruh alveolus di dalam sepasang paru-paru manusia setara dengan setengah lapangan tenis.”</div>
+          <div class="quote-author">— Anatomi Sistem Pernapasan</div>
+        </div>
+        <div class="quote-slide">
+          <div class="quote-text">“Teknologi AI membantu memetakan area mencurigakan pada citra X-Ray secara objektif sebagai pendamping keputusan dokter.”</div>
+          <div class="quote-author">— SiParu Clinical Decision Support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+"""
 
 # ==========================================================
 # 1. NAVBAR
@@ -572,10 +907,23 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # ==========================================================
-# 2. HERO CARD
+# 2. HERO CARD + FORM
 # ==========================================================
-st.markdown(
-    """<section class="hero-card" id="screening">
+MODEL_OPTIONS = {
+    "svm_scratch": "SVM RBF From Scratch (Dual Opt • 37 Fitur)",
+    "rf_scratch": "Random Forest Scratch (40 Trees • 20 Fitur)",
+    "svm_lib": "SVM RBF Library (Scikit-Learn • 35 Fitur)",
+}
+
+if "model_choice" not in st.session_state:
+    qp_model = st.query_params.get("model", "svm_scratch")
+    if isinstance(qp_model, list):
+        qp_model = qp_model[0]
+    st.session_state["model_choice"] = qp_model if qp_model in MODEL_OPTIONS else "svm_scratch"
+
+with st.container(key="hero_card"):
+    st.markdown(
+        """<section class="hero-card" id="screening">
 <div class="hero-grid">
 <div>
 <div class="hero-badge">
@@ -597,40 +945,35 @@ Skrining otomatis berbasis <strong>U-Net ResNet34</strong> dan klasifikasi radio
 </div>
 </div>
 </section>""",
-    unsafe_allow_html=True,
-)
+        unsafe_allow_html=True,
+    )
 
-
-# ==========================================================
-# 3. GLASSMORPHISM FORM (UPLOAD & PILIHAN MODEL)
-# ==========================================================
-MODEL_OPTIONS = {
-    "svm_scratch": "SVM RBF From Scratch (Dual Opt • 37 Fitur)",
-    "rf_scratch": "Random Forest Scratch (40 Trees • 20 Fitur)",
-    "svm_lib": "SVM RBF Library (Scikit-Learn • 35 Fitur)",
-}
-
-with st.form("analyze_form"):
-    col1, col2, col3 = st.columns([1.25, 1.25, 0.85])
-    with col1:
-        uploaded_file = st.file_uploader(
-            "Citra Chest X-Ray (PNG / JPG)",
-            type=["png", "jpg", "jpeg"],
-            key="cxr_file",
-        )
-    with col2:
-        selected_model = st.selectbox(
-            "Algoritma Klasifikasi",
-            options=list(MODEL_OPTIONS.keys()),
-            format_func=lambda k: MODEL_OPTIONS[k],
-            index=0,
-        )
-    with col3:
-        submitted = st.form_submit_button("🔍 Analisis Sekarang")
+    # ==========================================================
+    # 3. GLASSMORPHISM FORM (UPLOAD & PILIHAN MODEL)
+    # ==========================================================
+    with st.form("analyze_form"):
+        col1, col2, col3 = st.columns([1.25, 1.25, 0.85])
+        with col1:
+            uploaded_file = st.file_uploader(
+                "Citra Chest X-Ray (PNG / JPG)",
+                type=["png", "jpg", "jpeg"],
+                key="cxr_file",
+            )
+        with col2:
+            selected_model = st.selectbox(
+                "Algoritma Klasifikasi",
+                options=list(MODEL_OPTIONS.keys()),
+                format_func=lambda k: MODEL_OPTIONS[k],
+                key="model_choice",
+            )
+        with col3:
+            submitted = st.form_submit_button("🔍 Analisis Sekarang")
 
 # ==========================================================
 # 4. PROSES PREDIKSI & TAMPILKAN HASIL
 # ==========================================================
+overlay_slot = st.empty()
+
 if submitted:
     if uploaded_file is None:
         st.markdown(
@@ -640,26 +983,27 @@ if submitted:
     else:
         in_path, out_path = None, None
         try:
-            with st.spinner("Menganalisis citra radiografi paru (CLAHE → U-Net → Radiomics → Klasifikasi)..."):
-                t0 = time.perf_counter()
-                uid = uuid.uuid4().hex[:8]
-                clean_name = "".join(c for c in uploaded_file.name if c.isalnum() or c in "._-") or "input_cxr.png"
-                fname = f"{uid}_{clean_name}"
-                in_path = os.path.join(UPLOAD_FOLDER, fname)
-                out_path = os.path.join(RESULT_FOLDER, f"overlay_{fname}")
+            overlay_slot.markdown(LOADING_OVERLAY_HTML, unsafe_allow_html=True)
+            t0 = time.perf_counter()
+            uid = uuid.uuid4().hex[:8]
+            clean_name = "".join(c for c in uploaded_file.name if c.isalnum() or c in "._-") or "input_cxr.png"
+            fname = f"{uid}_{clean_name}"
+            in_path = os.path.join(UPLOAD_FOLDER, fname)
+            out_path = os.path.join(RESULT_FOLDER, f"overlay_{fname}")
 
-                with open(in_path, "wb") as f:
-                    f.write(uploaded_file.getbuffer())
+            with open(in_path, "wb") as f:
+                f.write(uploaded_file.getbuffer())
 
-                res = predictor.predict(
-                    in_path,
-                    model_choice=selected_model,
-                    save_vis_path=out_path,
-                )
-                elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
+            res = predictor.predict(
+                in_path,
+                model_choice=selected_model,
+                save_vis_path=out_path,
+            )
+            elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
 
-                orig_url = file_to_data_url(in_path, uploaded_file.type or "image/png")
-                overlay_url = file_to_data_url(out_path, "image/png") if os.path.exists(out_path) else orig_url
+            orig_url = file_to_data_url(in_path, uploaded_file.type or "image/png")
+            overlay_url = file_to_data_url(out_path, "image/png") if os.path.exists(out_path) else orig_url
+            overlay_slot.empty()
 
             banner_cls = "cavity" if res["label"] == "CAVITY" else "normal"
             diag_text = "TERDETEKSI KAVITAS PARU" if res["label"] == "CAVITY" else "TIDAK TERDETEKSI KAVITAS (NON-CAVITY)"
@@ -719,6 +1063,7 @@ if submitted:
                 unsafe_allow_html=True,
             )
         finally:
+            overlay_slot.empty()
             for p in (in_path, out_path):
                 if p and os.path.exists(p):
                     try:
@@ -736,9 +1081,10 @@ svm_l_cls = "active-model" if selected_model == "svm_lib" else ""
 st.markdown(f"""<section id="arsitektur">
 <div class="section-header">
 <h2>Pipeline Klasifikasi SiParu</h2>
-<p>Pilih algoritma klasifikasi pada bilah skrining di atas untuk membandingkan hasil prediksi</p>
+<p>Klik salah satu kartu model di bawah untuk langsung memilihnya pada bilah skrining di atas</p>
 </div>
 <div class="pipeline-cards">
+<a class="dept-card-link" href="?model=rf_scratch#arsitektur" target="_self">
 <div class="dept-card {rf_cls}">
 <div class="dept-icon-box">
 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -748,6 +1094,8 @@ st.markdown(f"""<section id="arsitektur">
 <h3>Random Forest Scratch</h3>
 <p>40 Decision Trees dengan 20 fitur morfologi tepi kavitas &amp; tekstur GLCM</p>
 </div>
+</a>
+<a class="dept-card-link" href="?model=svm_scratch#arsitektur" target="_self">
 <div class="dept-card {svm_s_cls}">
 <div class="dept-icon-box">
 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -758,6 +1106,8 @@ st.markdown(f"""<section id="arsitektur">
 <h3>SVM RBF From Scratch</h3>
 <p>Optimasi Dual Kernel RBF dengan 37 fitur radiomik v4 &amp; seleksi fitur</p>
 </div>
+</a>
+<a class="dept-card-link" href="?model=svm_lib#arsitektur" target="_self">
 <div class="dept-card {svm_l_cls}">
 <div class="dept-icon-box">
 <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -767,5 +1117,6 @@ st.markdown(f"""<section id="arsitektur">
 <h3>SVM RBF Library</h3>
 <p>Implementasi Scikit-Learn terkalibrasi probabilitas pada 35 fitur ROI</p>
 </div>
+</a>
 </div>
 </section>""", unsafe_allow_html=True)
