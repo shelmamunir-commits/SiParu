@@ -258,14 +258,21 @@ st.markdown("""
   }
 
   /* Glassmorphism control bar untuk widget Streamlit */
+   /* Glassmorphism control bar untuk widget Streamlit */
   div[data-testid="stForm"] {
-    background: rgba(255, 255, 255, 0.80) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
     backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.95) !important;
     border-radius: 22px !important;
-    padding: 20px 22px 16px !important;
+    padding: 20px 24px !important;
     box-shadow: 0 12px 30px rgba(34, 78, 92, 0.08) !important;
     margin-bottom: 28px !important;
+  }
+
+  /* Paksa 3 kolom di dalam form rata bawah (sejajar semua) */
+  div[data-testid="stForm"] [data-testid="stHorizontalBlock"] {
+    align-items: flex-end !important;
+    gap: 16px !important;
   }
 
   div[data-testid="stForm"] label p {
@@ -273,12 +280,41 @@ st.markdown("""
     font-size: 0.82rem !important;
     font-weight: 700 !important;
     color: var(--text-main) !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* Samakan tinggi kotak Upload File */
+  div[data-testid="stFileUploader"] section {
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    border-radius: 14px !important;
+    border: 1.5px solid var(--border-soft) !important;
+    background: #ffffff !important;
+  }
+
+  /* Samakan tinggi kotak Dropdown */
+  div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+    height: 48px !important;
+    min-height: 48px !important;
+    display: flex !important;
+    align-items: center !important;
+    border-radius: 14px !important;
+    border: 1.5px solid var(--border-soft) !important;
+    background: #ffffff !important;
+  }
+
+  /* Samakan tinggi & posisi Tombol Analisis */
+  div[data-testid="stFormSubmitButton"] {
+    margin: 0 !important;
   }
 
   div[data-testid="stFormSubmitButton"] > button {
     width: 100% !important;
     height: 48px !important;
-    margin-top: 26px !important;
+    margin-top: 0 !important;
     border: none !important;
     border-radius: 999px !important;
     background: linear-gradient(135deg, var(--teal-primary), var(--teal-dark)) !important;
@@ -294,6 +330,7 @@ st.markdown("""
     transform: translateY(-1px) !important;
     box-shadow: 0 12px 24px rgba(59, 125, 138, 0.32) !important;
   }
+
 
   /* Section Header & Pipeline Cards */
   .section-header {
