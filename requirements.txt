@@ -1,9 +1,7 @@
 fastapi
 uvicorn
 python-multipart
-opencv-python-headless
+pillow
 numpy
 scikit-learn
-scikit-image
-scipy
 joblib

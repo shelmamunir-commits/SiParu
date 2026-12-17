@@ -1,67 +1,100 @@
-import os
-import time
-import uuid
-from flask import Flask, render_template, request, url_for
-from werkzeug.utils import secure_filename
-from models_ml import SiParuPredictor
+import io
+import joblib
+import numpy as np
+from PIL import Image
+from fastapi import FastAPI, File, UploadFile
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-app = Flask(__name__)
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
-RESULT_FOLDER = os.path.join(BASE_DIR, "static", "results")
+app = FastAPI()
 
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-os.makedirs(RESULT_FOLDER, exist_ok=True)
+rf_model = joblib.load("rf_cavity_model.pkl")
+scaler = joblib.load("scaler_cavity.pkl")
 
-predictor = SiParuPredictor()
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
+@app.get("/")
+def read_index():
+    return FileResponse("static/index.html")
 
-@app.route("/", methods=["GET", "POST"])
-def index():
-    result = None
-    error_msg = None
-    selected_model = "svm_scratch"
+def compute_glcm_features(img_q, levels=32, distances=(1, 2, 4), angles=(0, 45, 90, 135)):
+    # Hitung GLCM pakai NumPy murni (jauh lebih ringan dari skimage)
+    h, w = img_q.shape
+    contrasts, dissims, homogs, energies, corrs = [], [], [], [], []
+    i_idx, j_idx = np.indices((levels, levels))
+    diff = i_idx - j_idx
+    abs_diff = np.abs(diff)
+    sq_diff = diff ** 2
 
-    if request.method == "POST":
-        selected_model = request.form.get("model_choice", "svm_scratch")
-        file = request.files.get("xray_file")
+    for d in distances:
+        for ang in angles:
+            if ang == 0:
+                p1, p2 = img_q[:, :-d], img_q[:, d:]
+            elif ang == 90:
+                p1, p2 = img_q[:-d, :], img_q[d:, :]
+            elif ang == 45:
+                p1, p2 = img_q[d:, :-d], img_q[:-d, d:]
+            else:  # 135
+                p1, p2 = img_q[:-d, :-d], img_q[d:, d:]
 
-        if not file or file.filename == "":
-            error_msg = "Silakan pilih file citra Chest X-Ray (PNG/JPG) terlebih dahulu."
-        else:
-            try:
-                os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-                os.makedirs(RESULT_FOLDER, exist_ok=True)
+            glcm = np.zeros((levels, levels), dtype=np.float64)
+            np.add.at(glcm, (p1.ravel(), p2.ravel()), 1)
+            np.add.at(glcm, (p2.ravel(), p1.ravel()), 1)
+            total = glcm.sum()
+            if total > 0:
+                glcm /= total
 
-                t0 = time.perf_counter()
-                uid = uuid.uuid4().hex[:8]
-                clean_name = secure_filename(file.filename) or "input_cxr.png"
-                fname = f"{uid}_{clean_name}"
-                in_path = os.path.join(UPLOAD_FOLDER, fname)
-                out_fname = f"overlay_{fname}"
-                out_path = os.path.join(RESULT_FOLDER, out_fname)
+            contrasts.append(np.sum(glcm * sq_diff))
+            dissims.append(np.sum(glcm * abs_diff))
+            homogs.append(np.sum(glcm / (1.0 + sq_diff)))
+            energies.append(np.sqrt(np.sum(glcm ** 2)))
 
-                file.save(in_path)
-                res = predictor.predict(in_path, model_choice=selected_model, save_vis_path=out_path)
-                elapsed_ms = round((time.perf_counter() - t0) * 1000, 1)
+            mu_i = np.sum(i_idx * glcm)
+            mu_j = np.sum(j_idx * glcm)
+            std_i = np.sqrt(np.sum(((i_idx - mu_i) ** 2) * glcm))
+            std_j = np.sqrt(np.sum(((j_idx - mu_j) ** 2) * glcm))
+            if std_i > 0 and std_j > 0:
+                corrs.append(np.sum((i_idx - mu_i) * (j_idx - mu_j) * glcm) / (std_i * std_j))
+            else:
+                corrs.append(0.0)
 
-                result = {
-                    **res,
-                    "elapsed_ms": elapsed_ms,
-                    "orig_url": url_for("static", filename=f"uploads/{fname}"),
-                    "overlay_url": url_for("static", filename=f"results/{out_fname}"),
-                    "filename": file.filename,
-                }
-            except Exception as e:
-                error_msg = f"Gagal memproses citra: {str(e)}"
-
-    return render_template(
-        "index.html",
-        result=result,
-        error_msg=error_msg,
-        selected_model=selected_model,
+    return (
+        float(np.mean(contrasts)),
+        float(np.mean(dissims)),
+        float(np.mean(homogs)),
+        float(np.mean(energies)),
+        float(np.mean(corrs)),
     )
 
+def extract_features_from_bytes(image_bytes):
+    img = Image.open(io.BytesIO(image_bytes)).convert("L").resize((512, 512))
+    gray = np.array(img, dtype=np.uint8)
 
-if __name__ == "__main__":
-    app.run(debug=True, host="127.0.0.1", port=5000)
+    lung_mask = gray > 5
+    if not np.any(lung_mask):
+        lung_mask = np.ones_like(gray, dtype=bool)
+
+    pixels = gray[lung_mask].astype(np.float64)
+    mean_val = float(np.mean(pixels))
+    std_val  = float(np.std(pixels))
+    if std_val > 0:
+        z = (pixels - mean_val) / std_val
+        skew_val = float(np.mean(z ** 3))
+        kurt_val = float(np.mean(z ** 4) - 3.0)
+    else:
+        skew_val, kurt_val = 0.0, 0.0
+
+    p25, p50, p75, p95 = [float(x) for x in np.percentile(pixels, [25, 50, 75, 95])]
+
+    hist, _ = np.histogram(pixels, bins=32, range=(0, 256), density=True)
+    hist = hist + 1e-10
+    ent_val = float(-np.sum(hist * np.log(hist)))
+
+    img_q = (gray // 8).astype(np.uint8)
+    contrast, dissimilar, homogeneity, energy, correlation = compute_glcm_features(img_q)
+
+    return np.array([[
+        mean_val, std_val, skew_val, kurt_val, ent_val,
+        p25, p50, p75, p95,
+        contrast, dissimilar, homogeneity, energy, correlation
+    ]])
