@@ -1,0 +1,9 @@
+# Normalisasi line ending agar diff tidak penuh perubahan CRLF/LF
+* text=auto eol=lf
+
+# File biner model dan gambar tidak boleh dinormalisasi
+*.pth binary
+*.pkl binary
+*.png binary
+*.jpg binary
+*.jpeg binary

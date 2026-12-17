@@ -232,16 +232,30 @@ def extract_features_35_37(img_512, cav_prob_map, target_dim=35):
 
 
 class SiParuPredictor:
+    _UNET_RF = "unet_cavity_20ep_clean.pth"
+    _UNET_SVM = "siparu_unet_svmlib.pth"
+    _BUNDLE_RF = "siparu_rf_bundle.pkl"
+    _BUNDLE_SVM_LIB = "siparu_svm_lib.pkl"
+    _BUNDLE_SVM_SCRATCH = "siparu_svm_scratch.pkl"
+
     def __init__(self):
-        self.unet_rf = self._load_unet("unet_cavity_20ep_clean.pth")
-        self.unet_svm = self._load_unet("siparu_unet_svmlib.pth")
-        self.rf_bundle = self._load_pkl("siparu_rf_bundle.pkl")
-        self.svm_lib_bundle = self._load_pkl("siparu_svm_lib.pkl")
-        self.svm_scratch_bundle = self._load_pkl("siparu_svm_scratch.pkl")
+        # Model dimuat secara lazy agar startup Streamlit Cloud lebih ringan.
+        self._unets = {}
+        self._bundles = {}
+
+    def _get_unet(self, filename):
+        if filename not in self._unets:
+            self._unets[filename] = self._load_unet(filename)
+        return self._unets[filename]
+
+    def _get_bundle(self, filename):
+        if filename not in self._bundles:
+            self._bundles[filename] = self._load_pkl(filename)
+        return self._bundles[filename]
 
     def _load_unet(self, filename):
         path = os.path.join(MODEL_DIR, filename)
-        if not os.path.exists(path):
+        if not os.path.exists(path) or os.path.getsize(path) == 0:
             return None
         state = torch.load(path, map_location=DEVICE)
         num_classes = state["segmentation_head.0.weight"].shape[0]
@@ -267,8 +281,7 @@ class SiParuPredictor:
             return node["leaf"]
         return self._predict_rf_tree(x, node["l"] if x[node["f"]] <= node["t"] else node["r"])
 
-    def _predict_rf(self, feat_20):
-        b = self.rf_bundle
+    def _predict_rf(self, feat_20, b):
         x_scaled = (feat_20 - b["mean"]) / b["scale"]
         preds = [self._predict_rf_tree(x_scaled, tree) for tree in b["trees"]]
         prob = float(np.mean(np.array(preds) == 1))
@@ -276,16 +289,14 @@ class SiParuPredictor:
         label = "CAVITY" if prob >= thresh else "NON-CAVITY"
         return label, prob
 
-    def _predict_svm_lib(self, feat_35):
-        b = self.svm_lib_bundle
+    def _predict_svm_lib(self, feat_35, b):
         x_scaled = b["scaler"].transform(feat_35.reshape(1, -1))
         prob = float(b["model"].predict_proba(x_scaled)[0, 1])
         thresh = float(b.get("threshold", 0.5))
         label = "CAVITY" if prob >= thresh else "NON-CAVITY"
         return label, prob
 
-    def _predict_svm_scratch(self, feat_37):
-        b = self.svm_scratch_bundle
+    def _predict_svm_scratch(self, feat_37, b):
         x_rob = (feat_37 - b["med"]) / b["scale_rob"]
         lo, hi = b["clip_range"]
         x_rob = np.clip(x_rob, lo, hi)
@@ -309,9 +320,9 @@ class SiParuPredictor:
 
         # Gunakan U-Net sesuai model classifier yang dipilih
         if model_choice == "rf_scratch":
-            active_unet = self.unet_rf or self.unet_svm
+            active_unet = self._get_unet(self._UNET_RF) or self._get_unet(self._UNET_SVM)
         else:
-            active_unet = self.unet_svm or self.unet_rf
+            active_unet = self._get_unet(self._UNET_SVM) or self._get_unet(self._UNET_RF)
 
         if active_unet is None:
             raise FileNotFoundError("File bobot U-Net (.pth) tidak ditemukan di folder models/.")
@@ -329,22 +340,25 @@ class SiParuPredictor:
         cand_mask = extract_clean_mask(prob_lung, lung_mask, thresh=0.35)
 
         if model_choice == "rf_scratch":
-            if self.rf_bundle is None:
+            rf_bundle = self._get_bundle(self._BUNDLE_RF)
+            if rf_bundle is None:
                 raise FileNotFoundError("File siparu_rf_bundle.pkl tidak ditemukan di folder models/.")
             feats = extract_features_20(gray_clahe, lung_mask, prob_lung, cand_mask)
-            label, prob = self._predict_rf(feats)
+            label, prob = self._predict_rf(feats, rf_bundle)
             model_name = "Random Forest Scratch (40 Trees)"
         elif model_choice == "svm_lib":
-            if self.svm_lib_bundle is None:
+            svm_lib_bundle = self._get_bundle(self._BUNDLE_SVM_LIB)
+            if svm_lib_bundle is None:
                 raise FileNotFoundError("File siparu_svm_lib.pkl tidak ditemukan di folder models/.")
             feats = extract_features_35_37(gray_clahe, prob_lung, target_dim=35)
-            label, prob = self._predict_svm_lib(feats)
+            label, prob = self._predict_svm_lib(feats, svm_lib_bundle)
             model_name = "SVM RBF Library (Scikit-Learn)"
         else:
-            if self.svm_scratch_bundle is None:
+            svm_scratch_bundle = self._get_bundle(self._BUNDLE_SVM_SCRATCH)
+            if svm_scratch_bundle is None:
                 raise FileNotFoundError("File siparu_svm_scratch.pkl tidak ditemukan di folder models/.")
             feats = extract_features_35_37(gray_clahe, prob_lung, target_dim=37)
-            label, prob = self._predict_svm_scratch(feats)
+            label, prob = self._predict_svm_scratch(feats, svm_scratch_bundle)
             model_name = "SVM RBF From Scratch (Dual Optimization)"
 
         vis_mask = cand_mask.copy()

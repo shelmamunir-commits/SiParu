@@ -1,7 +1,21 @@
-fastapi
-uvicorn
-python-multipart
-pillow
-numpy
-scikit-learn
-joblib
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# Streamlit Community Cloud (Python 3.13)
+streamlit==1.68.0
+
+# Deep learning CPU-only agar build Streamlit Cloud ringan
+torch==2.16.0+cpu
+torchvision==0.29.1+cpu
+segmentation-models-pytorch==0.6.0
+
+# Computer vision & radiomics
+opencv-python-headless==5.1.0.95
+scikit-image==0.26.0
+scikit-learn==1.6.1
+numpy==2.5.5
+pillow==13.0.0
+joblib==1.6.0
+
+# Flask (untuk menjalankan app.py secara lokal)
+flask==3.1.3
+werkzeug==3.1.9
