@@ -537,31 +537,32 @@ st.markdown("""
 # ==========================================================
 # 2. HERO CARD
 # ==========================================================
-st.markdown("""
-<section class="hero-card" id="screening">
-  <div class="hero-grid">
-    <div>
-      <div class="hero-badge">
-        <span>●</span> Sistem Pendukung Keputusan Klinis • Chest X-Ray
-      </div>
-      <h1 class="hero-title">Kesehatan Paru Anda,<br>Prioritas Utama Kami</h1>
-      <p class="hero-desc">
-        Skrining otomatis berbasis <strong>U-Net ResNet34</strong> dan klasifikasi radiomik untuk mendeteksi serta memvisualisasikan lokasi kandidat kavitas paru secara cepat dan presisi.
-      </p>
-    </div>
+st.markdown(
+    """<section class="hero-card" id="screening">
+<div class="hero-grid">
+<div>
+<div class="hero-badge">
+<span>●</span> Sistem Pendukung Keputusan Klinis • Chest X-Ray
+</div>
+<h1 class="hero-title">Kesehatan Paru Anda,<br>Prioritas Utama Kami</h1>
+<p class="hero-desc">
+Skrining otomatis berbasis <strong>U-Net ResNet34</strong> dan klasifikasi radiomik untuk mendeteksi serta memvisualisasikan lokasi kandidat kavitas paru secara cepat dan presisi.
+</p>
+</div>
+<div class="hero-visual">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2v10" />
+<path d="M12 12c-2.2-2-5.2-2-7.2 1-2 3-2 7 1.2 8 2 .6 4-.4 5-2V12z" />
+<path d="M12 12c2.2-2 5.2-2 7.2 1 2 3 2 7-1.2 8-2 .6-4-.4-5-2V12z" />
+</svg>
+<div class="hero-visual-title">Hybrid Deep Learning &amp; Radiomics</div>
+<div class="hero-visual-sub">Segmentasi U-Net + Ekstraksi Tekstur GLCM</div>
+</div>
+</div>
+</section>""",
+    unsafe_allow_html=True,
+)
 
-    <div class="hero-visual">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2v10" />
-        <path d="M12 12c-2.2-2-5.2-2-7.2 1-2 3-2 7 1.2 8 2 .6 4-.4 5-2V12z" />
-        <path d="M12 12c2.2-2 5.2-2 7.2 1 2 3 2 7-1.2 8-2 .6-4-.4-5-2V12z" />
-      </svg>
-      <div class="hero-visual-title">Hybrid Deep Learning & Radiomics</div>
-      <div class="hero-visual-sub">Segmentasi U-Net + Ekstraksi Tekstur GLCM</div>
-    </div>
-  </div>
-</section>
-""", unsafe_allow_html=True)
 
 # ==========================================================
 # 3. GLASSMORPHISM FORM (UPLOAD & PILIHAN MODEL)
