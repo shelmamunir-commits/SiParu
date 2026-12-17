@@ -696,44 +696,39 @@ rf_cls = "active-model" if selected_model == "rf_scratch" else ""
 svm_s_cls = "active-model" if selected_model == "svm_scratch" else ""
 svm_l_cls = "active-model" if selected_model == "svm_lib" else ""
 
-st.markdown(f"""
-<section id="arsitektur">
-  <div class="section-header">
-    <h2>Pipeline Klasifikasi SiParu</h2>
-    <p>Pilih algoritma klasifikasi pada bilah skrining di atas untuk membandingkan hasil prediksi</p>
-  </div>
-
-  <div class="pipeline-cards">
-    <div class="dept-card {rf_cls}">
-      <div class="dept-icon-box">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M12 3v18M5 8l7-5 7 5M5 16l7-5 7 5" />
-        </svg>
-      </div>
-      <h3>Random Forest Scratch</h3>
-      <p>40 Decision Trees dengan 20 fitur morfologi tepi kavitas & tekstur GLCM</p>
-    </div>
-
-    <div class="dept-card {svm_s_cls}">
-      <div class="dept-icon-box">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8 15c2-6 6-6 8 0" />
-        </svg>
-      </div>
-      <h3>SVM RBF From Scratch</h3>
-      <p>Optimasi Dual Kernel RBF dengan 37 fitur radiomik v4 & seleksi fitur</p>
-    </div>
-
-    <div class="dept-card {svm_l_cls}">
-      <div class="dept-icon-box">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 12h4l3-9 4 18 3-9h4" />
-        </svg>
-      </div>
-      <h3>SVM RBF Library</h3>
-      <p>Implementasi Scikit-Learn terkalibrasi probabilitas pada 35 fitur ROI</p>
-    </div>
-  </div>
-</section>
-""", unsafe_allow_html=True)
+st.markdown(f"""<section id="arsitektur">
+<div class="section-header">
+<h2>Pipeline Klasifikasi SiParu</h2>
+<p>Pilih algoritma klasifikasi pada bilah skrining di atas untuk membandingkan hasil prediksi</p>
+</div>
+<div class="pipeline-cards">
+<div class="dept-card {rf_cls}">
+<div class="dept-icon-box">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M12 3v18M5 8l7-5 7 5M5 16l7-5 7 5" />
+</svg>
+</div>
+<h3>Random Forest Scratch</h3>
+<p>40 Decision Trees dengan 20 fitur morfologi tepi kavitas &amp; tekstur GLCM</p>
+</div>
+<div class="dept-card {svm_s_cls}">
+<div class="dept-icon-box">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<circle cx="12" cy="12" r="9" />
+<path d="M8 15c2-6 6-6 8 0" />
+</svg>
+</div>
+<h3>SVM RBF From Scratch</h3>
+<p>Optimasi Dual Kernel RBF dengan 37 fitur radiomik v4 &amp; seleksi fitur</p>
+</div>
+<div class="dept-card {svm_l_cls}">
+<div class="dept-icon-box">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M3 12h4l3-9 4 18 3-9h4" />
+</svg>
+</div>
+<h3>SVM RBF Library</h3>
+<p>Implementasi Scikit-Learn terkalibrasi probabilitas pada 35 fitur ROI</p>
+</div>
+</div>
+</section>""", unsafe_allow_html=True)
