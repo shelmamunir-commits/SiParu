@@ -192,12 +192,17 @@ def extract_features_35_37(img_512, cav_prob_map, target_dim=35):
     max_cav_prob = float(np.max(cav_prob_map))
     mean_cav_prob = float(np.mean(cav_prob_map[roi_mask == 1])) if roi_mask.sum() > 0 else 0.0
 
+    # FIXED: p95_prob dan sum_prob dimasukkan SEBELUM GLCM agar urutan 37 fitur cocok dengan .pkl
     feats = [
         float(np.max(diffs)), float(np.mean(diffs)), float(np.max(walls)),
         float(np.min(cores)), float(np.min(means)), float(np.max(stds)),
         float(np.max(circs)), float(len(diffs)), float(roi_mask.sum()) / float(512 * 512),
         max_cav_prob, mean_cav_prob,
     ]
+    if target_dim == 37:
+        p95_prob = float(np.percentile(cav_prob_map, 95.0))
+        sum_prob = float(np.sum(cav_prob_map >= 0.3)) / float(512 * 512)
+        feats.extend([p95_prob, sum_prob])
 
     best_k = int(np.argmax(diffs)) + 1
     tm = (lbls == best_k).astype(np.uint8) if best_k < num_l else roi_mask
@@ -222,11 +227,6 @@ def extract_features_35_37(img_512, cav_prob_map, target_dim=35):
     )
     for prop in ["contrast", "dissimilarity", "homogeneity", "energy", "correlation", "ASM"]:
         feats.extend(graycoprops(glcm, prop).mean(axis=0).tolist())
-
-    if target_dim == 37:
-        p95_prob = float(np.percentile(cav_prob_map, 95.0))
-        sum_prob = float(np.sum(cav_prob_map >= 0.3)) / float(512 * 512)
-        feats.extend([p95_prob, sum_prob])
 
     return np.array(feats, dtype=np.float64)
 
@@ -307,9 +307,11 @@ class SiParuPredictor:
         rgb_512, gray_clahe, lung_mask = apply_lung_clahe(bgr)
         tensor = preprocess_tensor(rgb_512)
 
-        # Gunakan unet_cavity_20ep_clean.pth (1-channel biner khusus kavitas, akurasi puncak 97.5%)
-        # sebagai segmentor utama untuk seluruh classifier agar fitur ROI konsisten & tajam
-        active_unet = self.unet_rf or self.unet_svm
+        # Gunakan U-Net sesuai model classifier yang dipilih
+        if model_choice == "rf_scratch":
+            active_unet = self.unet_rf or self.unet_svm
+        else:
+            active_unet = self.unet_svm or self.unet_rf
 
         if active_unet is None:
             raise FileNotFoundError("File bobot U-Net (.pth) tidak ditemukan di folder models/.")
@@ -319,7 +321,7 @@ class SiParuPredictor:
             if logits.shape[1] == 1:
                 prob_map = torch.sigmoid(logits)[0, 0].cpu().numpy()
             else:
-                # Pada model 20-channel, channel 2 merupakan channel lesi kavitas (bukan -1)
+                # Pada model 20-channel, channel 2 merupakan channel lesi kavitas
                 probs = torch.softmax(logits, dim=1)[0]
                 prob_map = probs[2].cpu().numpy()
 
